@@ -312,6 +312,10 @@ an `image:` key, all committed and pushed. `.claude/BATCH-2-PROMPTS.md` has
 served its purpose and is deleted; it is in history if a prompt is wanted
 back.
 
+> **Done, 6 December 2026.** All eleven were uploaded and verified; see the
+> update at the end of this file. The table below is kept only to show what
+> the backlog was. Nothing in it is outstanding.
+
 **Eleven D&D Beyond avatars are still to upload** — the only thing left.
 Checked against the live site, not assumed:
 
@@ -452,3 +456,31 @@ scroll the avatar field into view**, so they only have to drag the file in.
 `browser_click` cannot do the expanding — an invisible full-viewport
 `div.site-overlay` eats every click — so call the header's own `click()`.
 Recipe and verification query are in the recipes file.
+
+## Update — 6 December 2026, the avatars are done
+
+**All twenty-four items have both avatars on D&D Beyond**, verified by
+re-reading each saved page rather than trusting the save. The eleven that
+were outstanding since 2 November are done. There is no avatar backlog.
+
+**The November conclusion was wrong, and the correction matters more than
+the task.** This file and the recipes both said the upload "cannot be done
+from here" and told the next session not to retry. That was true of
+Playwright and false in general:
+
+- Playwright's `--extension` bridge refuses `DOM.setFileInputFiles`. Real,
+  unchanged, not a bug.
+- **Claude in Chrome has its own `file_upload`**, which does not go through
+  that bridge. It works, and D&D Beyond accepts the bytes.
+
+The lesson worth keeping: a limit found in one tool is a fact about that
+tool. It was recorded as a fact about the site, and that cost a month.
+
+**Which browser to use is now settled** and written into `SKILL.md`. The two
+cannot share a tab — each lists only its own — so combining them means
+loading the same page twice. Use Claude in Chrome for anything involving a
+file input, start to finish; either for everything else.
+
+The per-item recipe, the one-upload-covers-both-fields trick, and the
+twelve-at-a-time verification query are in the skill under *Uploading item
+avatars*. Three calls per item.

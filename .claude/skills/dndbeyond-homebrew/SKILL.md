@@ -548,3 +548,69 @@ Step-by-step recipes and the full selector table live in
 **[references/playwright-recipes.md](references/playwright-recipes.md)**.
 Read that before any inventory work. The coordinates above remain only as a
 fallback if the selectors ever break.
+
+## Which browser: Playwright or Claude in Chrome?
+
+Both drive the user's real signed-in Chrome, so this looks like a free
+choice. It is not, and the deciding facts are these:
+
+- **Playwright cannot upload a file.** `DOM.setFileInputFiles` is refused over
+  the `--extension` bridge. Claude in Chrome's `file_upload` works.
+- **They cannot share a tab.** Each lists only its own tabs, so a page opened
+  by one is not reachable by the other. "Combining" them means navigating the
+  same page twice in two tabs, which is strictly worse than either alone.
+
+So pick one per task, and pick it by whether a file has to go into the page:
+
+| Task | Browser |
+|---|---|
+| Anything involving a file input | Claude in Chrome, start to finish |
+| Everything else | Either; Playwright's snapshots are tidier |
+
+## Uploading item avatars
+
+Settled 6 December 2026: all twenty-four items done this way, each verified.
+**Claude in Chrome only.** Three calls per item.
+
+1. **`browser_batch`** — `navigate` to `<item url>/edit`, `wait` 6 s, then
+   `javascript_tool`:
+   `document.querySelector('.ddb-homebrew-create-header-additional').click()`
+   — a mouse click is eaten by the page's invisible full-viewport
+   `div.site-overlay`, so call the header's own handler. End the batch with
+   `find` for "file input elements and the Save Changes button".
+2. **`file_upload`** the PNG to the **first** file-input ref.
+3. **`browser_batch`** — copy the file to the second field, save, verify.
+
+The refs were identical on all eleven pages — `ref_864` = `#field-avatar`,
+`ref_866` = `#field-large-avatar`, `ref_952` = Save Changes — but keep the
+`find` in step 1 anyway: it rides along in a batch for free and catches drift.
+
+**One upload covers both fields.** Rather than uploading the same PNG twice,
+copy the `File` object across, which is accepted because it came from a real
+upload:
+
+```js
+const a = document.getElementById('field-avatar');
+const b = document.getElementById('field-large-avatar');
+const dt = new DataTransfer();
+dt.items.add(a.files[0]);
+b.files = dt.files;
+b.dispatchEvent(new Event('change', { bubbles: true }));
+```
+
+Then click Save Changes and confirm with a same-origin fetch of the saved
+page — not the live DOM, which renders optimistically:
+
+```js
+const t = await fetch(`/homebrew/creations/magic-items/${slug}/edit`,
+                      { credentials: 'same-origin' }).then(r => r.text());
+[...t.matchAll(/class=['"]listing-(large-)?avatar['"]\s+src=['"]([^'"]+)['"]/g)]
+```
+
+Two hits means both fields are set; a successful save yields two fresh
+`/avatars/…` URLs.
+
+**Check the whole set before starting**, so nothing already done is
+overwritten. Run that fetch over every slug — but **twelve at a time with
+`Promise.all`**: twenty-four sequential fetches exceed the 45 s
+`Runtime.evaluate` limit and the call dies with the renderer "unresponsive".

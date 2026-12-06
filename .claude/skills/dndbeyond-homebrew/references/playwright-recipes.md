@@ -156,11 +156,14 @@ In DOM order within an open panel the fields are Cost Override, Weight
 Override, **Name**, **Notes**, **Description** (the only `textarea`), Quantity.
 The page's other search boxes are `type="search"`, so they do not interleave.
 
-## Item avatars — the upload is the user's, the setup is yours
+## Item avatars
 
-Tested 1 November 2026. The file cannot be put into the page from here, but
-everything up to the drop is worth doing for them. Twelve items were
-uploaded this way and verified.
+Tested 1 November 2026, superseded 6 December. The upload is no longer the
+user's job: Playwright cannot do it, **Claude in Chrome can**, and the two
+browsers cannot share a tab — so do the whole job in Claude in Chrome. See
+*Uploading item avatars* in `SKILL.md`. Everything below about the page
+itself still holds; only the "ask the user to drag the file" conclusion is
+withdrawn.
 
 The homebrew item edit page is at `<item url>/edit`. The avatar fields live
 in a **collapsed** section headed *Additional Information* — the field groups
@@ -208,11 +211,20 @@ fileChooser.setFiles: Protocol error (DOM.setFileInputFiles):
 
 That is the **extension bridge refusing to put local files into a page**, a
 deliberate security boundary of `--extension` mode rather than a bug or a
-selector problem. Nothing on this side gets past it, and it should not be
-worked around.
+selector problem. Nothing on the Playwright side gets past it, and it should
+not be worked around.
 
 If a chooser has been opened, close it with `browser_file_upload` and an
 empty `paths` array, or the page is left with a modal pending.
+
+> **Use Claude in Chrome for the upload instead.** Corrected 6 December 2026,
+> after this file said for a month that the upload could not be done at all.
+> That was true of Playwright and false in general: Claude in Chrome has its
+> own `file_upload`, which pushes the bytes straight into the input without
+> going through the Playwright bridge, and D&D Beyond accepts them. All
+> twenty-four items were given both avatars this way, each verified by
+> re-reading the saved page. The full recipe is in the skill under
+> *Uploading item avatars*.
 
 The form is saved with `button[type="submit"]:has-text("Save Changes")`.
 
